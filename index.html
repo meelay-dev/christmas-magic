@@ -1,1 +1,129 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A little Christmas magic</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 65%,#482313,#190f0c 65%,#100a09);color:#fff5e8;font-family:Georgia,serif;min-height:100svh;display:grid;place-items:center;text-align:center}main{width:min(100%,680px);padding:24px}small{font:11px system-ui;letter-spacing:.32em;text-transform:uppercase;color:#ffc49a}h1{font-weight:400;font-size:clamp(30px,6vw,52px);margin:12px 0}canvas{width:100%;height:min(58vh,520px);display:block}p{color:#edc9b3;font-style:italic}button{background:transparent;border:1px solid #a86a45;color:#ffe5ce;border-radius:30px;padding:10px 22px;cursor:pointer}</style><main><small>December · A season of wonder</small><h1>A little Christmas magic</h1><canvas id="tree" aria-label="Glowing orange and white Christmas tree"></canvas><p>May your days be warm and your dreams shine bright.</p><button id="toggle">Pause animation</button></main><script>const c=document.querySelector('canvas'),g=c.getContext('2d'),b=document.querySelector('button');let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=0;const pts=Array.from({length:480},(_,i)=>({h:i/480,a:i*.43,r:.84+Math.random()*.16,s:.5+Math.random()*1.7,p:Math.random()*6.28}));const snow=Array.from({length:65},()=>[Math.random(),Math.random(),Math.random()]);function star(x,y,r,color,alpha){g.globalAlpha=alpha;g.fillStyle=color;g.shadowColor=color;g.shadowBlur=r*5;g.beginPath();for(let j=0;j<8;j++){let a=j*Math.PI/4-Math.PI/2,k=j%2?r*.22:r;g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.closePath();g.fill();g.shadowBlur=0;g.globalAlpha=1}function draw(now){if(!paused)t+=Math.min((now-last)/1000,.05);last=now;let w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);let H=h*.79,R=Math.min(w*.37,H*.43),top=h*.09;for(let [x,y,s] of snow)star(x*w,((y+t*.025*(s+.3))%1)*h,.7+s,'#fff1df',.15+s*.35);let q=pts.map(p=>{let a=p.a+t*.65,r=R*p.h*p.r;return {...p,x:w/2+Math.cos(a)*r,y:top+p.h*H+Math.sin(a)*r*.17,z:Math.sin(a)}}).sort((a,b)=>a.z-b.z);for(let p of q)star(p.x,p.y,p.s*(1.1+p.z*.25),p.p<2?'#ff873d':p.p<4?'#ffd1a2':'#fff9ef',.48+.48*(.5+.5*Math.sin(t*2+p.p)));star(w/2,top,11+Math.sin(t*2)*1.4,'#fff1c5',1);requestAnimationFrame(draw)}function label(){b.textContent=paused?'Play animation':'Pause animation'}b.onclick=()=>{paused=!paused;label()};label();requestAnimationFrame(draw)</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d0f0b">
+  <title>A little Christmas magic</title>
+  <style>
+    :root { color-scheme:dark; font-family: Georgia, "Times New Roman", serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100svh; display:grid; place-items:center; text-align:center;
+      color:#fff7ed; background:radial-gradient(ellipse at 50% 62%,#67321e 0%,#361c14 42%,#170d0a 83%); }
+    main { width:min(100%,820px); padding:28px 14px 38px; }
+    .eyebrow { font:600 10px/1.5 system-ui,sans-serif; letter-spacing:.3em; color:#ffd4b1; text-transform:uppercase; }
+    h1 { font-weight:400; font-size:clamp(30px,5vw,51px); letter-spacing:-.025em; margin:12px 0 6px; }
+    canvas { display:block; width:100%; height:clamp(320px,58svh,570px); }
+    .wish { font-size:clamp(17px,2.4vw,22px); color:#ffe1cb; line-height:1.5; font-style:italic; margin:0 auto 16px; }
+    button { font:500 14px/1.2 system-ui,sans-serif; border:1px solid #e59c71; background:rgba(70,30,18,.6);
+      color:#fff4e9; padding:12px 23px; border-radius:99px; cursor:pointer; transition:background .2s,border-color .2s; }
+    button:hover { background:#8a472e; border-color:#ffd0a8; }
+    button:focus-visible { outline:3px solid #fff0d2; outline-offset:4px; }
+    @media (max-width:480px) { main{padding:24px 8px} canvas{height:clamp(330px,56svh,490px)} }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">December · A season of wonder</div>
+    <h1>A little Christmas magic</h1>
+    <canvas id="tree" role="img" aria-label="Bright orange, golden and white Christmas lights spiral around a rotating tree, with drifting snow and a shining star."></canvas>
+    <p class="wish">May your days be warm<br>and your dreams shine bright.</p>
+    <button id="toggle" type="button" aria-pressed="false">Pause animation</button>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const canvas = document.getElementById('tree');
+    const ctx = canvas.getContext('2d', { alpha:true });
+    const toggle = document.getElementById('toggle');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reduced.matches;
+    let time = 0, previous = 0, width = 0, height = 0, dpr = 1;
+    const rand = (a,b) => a+Math.random()*(b-a);
+    const colors = ['#ff974d','#ffd39c','#fff9ed','#ffc46c'];
+    // Distributed over the cone rather than concentrated at one point.
+    const lights = Array.from({length:640}, (_,i) => ({
+      h:(i+.5)/640, angle:i*2.39996, radius:rand(.50,.98),
+      size:rand(1.05,2.5), phase:rand(0,Math.PI*2), color:colors[i%4]
+    }));
+    const snow = Array.from({length:85}, () => ({
+      x:Math.random(),y:Math.random(),speed:rand(.025,.09),size:rand(.65,1.8),phase:rand(0,6.28)
+    }));
+    function resize(){
+      const rect=canvas.getBoundingClientRect();
+      const nextDpr=Math.min(window.devicePixelRatio||1,2);
+      const w=Math.max(1,Math.round(rect.width*nextDpr)),h=Math.max(1,Math.round(rect.height*nextDpr));
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+      dpr=nextDpr;width=rect.width;height=rect.height;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    function dot(x,y,r,color,alpha,glow=false){
+      ctx.globalAlpha=Math.max(0,Math.min(alpha,1));ctx.fillStyle=color;
+      if(glow){ctx.shadowBlur=9;ctx.shadowColor=color;}
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;ctx.globalAlpha=1;
+    }
+    function sparkle(x,y,r,color,alpha){
+      ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.8,r*.14);
+      ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r*1.45);ctx.lineTo(x,y+r*1.45);ctx.stroke();
+      dot(x,y,r*.24,color,alpha,true);ctx.globalAlpha=1;
+    }
+    function frame(now){
+      resize();
+      const elapsed=previous?Math.min((now-previous)/1000,.05):0;previous=now;
+      if(!paused)time+=elapsed;
+      ctx.clearRect(0,0,width,height);
+      const top=height*.08, tall=height*.82, maxRadius=Math.min(width*.35,tall*.42), mid=width/2;
+      // A soft atmospheric halo holds the brighter lights against the backdrop.
+      const halo=ctx.createRadialGradient(mid,top+tall*.6,8,mid,top+tall*.6,maxRadius*1.8);
+      halo.addColorStop(0,'rgba(250,116,47,.16)');halo.addColorStop(1,'rgba(250,116,47,0)');
+      ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+      // Snow slides downward and slightly across the scene.
+      snow.forEach(s=>{
+        const y=((s.y+time*s.speed)%1)*height;
+        const x=((s.x+Math.sin(time*.6+s.phase)*.018+1)%1)*width;
+        dot(x,y,s.size,'#fff4dd',.28+s.size*.16);
+      });
+      // Cone of warm glowing particles visibly turns about its vertical axis.
+      for(const p of lights){
+        const angle=p.angle+time*.95, radius=p.h*maxRadius*p.radius;
+        const z=Math.sin(angle), x=mid+Math.cos(angle)*radius;
+        const y=top+p.h*tall+z*radius*.12;
+        const pulse=.76+.24*Math.sin(time*3.4+p.phase);
+        dot(x,y,p.size*(.86+.23*z),p.color,(.69+.29*(z+1)/2)*pulse,p.size>2);
+      }
+      // Bright spiral ribbons with moving highlighted points make rotation obvious.
+      for(let ribbon=0;ribbon<3;ribbon++){
+        const strand=[];
+        for(let i=0;i<=240;i++){
+          const h=.065+i/240*.88;
+          const angle=h*Math.PI*2*5+time*1.12+ribbon*2.094;
+          const r=h*maxRadius*.99;
+          const z=Math.sin(angle);
+          strand.push({x:mid+Math.cos(angle)*r,y:top+h*tall+z*r*.12,z,h});
+        }
+        for(let i=0;i<strand.length;i++){
+          const p=strand[i],lead=((i/strand.length*9-time*.9+ribbon*2)%1+1)%1;
+          const bright=Math.pow(Math.max(0,1-Math.abs(lead-.5)*4),2);
+          dot(p.x,p.y,1.4+bright*2.4,colors[(ribbon+1)%4],.55+(p.z+1)*.16+bright*.2,bright>.3);
+          if(i%13===0&&p.z>-.5)sparkle(p.x,p.y,2.1+bright*2,'#fff8dc',.55+bright*.4);
+        }
+      }
+      // A large distinct star at the top.
+      const starY=top-3, shimmer=1+Math.sin(time*2.6)*.1;
+      dot(mid,starY,13*shimmer,'#ffcc6f',.3,true);
+      sparkle(mid,starY,12*shimmer,'#fff8da',1);
+      sparkle(mid,starY,6*shimmer,'#ffffff',.92);
+      requestAnimationFrame(frame);
+    }
+    function sync(){
+      toggle.textContent=paused?'Play animation':'Pause animation';
+      toggle.setAttribute('aria-pressed',String(!paused));
+    }
+    toggle.addEventListener('click',()=>{paused=!paused;sync();});
+    reduced.addEventListener?.('change',event=>{paused=event.matches;sync();});
+    sync();requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
