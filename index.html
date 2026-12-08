@@ -5,18 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1d0f0b">
   <title>Under a Thousand Little Stars</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&amp;family=Lora:ital,wght@1,400&amp;display=swap" rel="stylesheet">
   <style>
     :root { color-scheme:dark; font-family: Georgia, "Times New Roman", serif; }
     * { box-sizing:border-box; }
     body { margin:0; min-height:100svh; display:grid; place-items:center; text-align:center;
       color:#fff7ed; background:radial-gradient(ellipse at 50% 62%,#67321e 0%,#361c14 42%,#170d0a 83%); }
     main { width:min(100%,820px); padding:28px 14px 38px; }
-    h1 { font-family:'Cormorant Garamond', Georgia, serif; font-weight:600; font-style:italic; font-size:clamp(23px,3.5vw,34px); letter-spacing:-.025em; margin:12px 0 6px; }
+    .eyebrow { font:600 10px/1.5 system-ui,sans-serif; letter-spacing:.3em; color:#ffd4b1; text-transform:uppercase; }
+    h1 { font-weight:400; font-size:clamp(23px,3.5vw,34px); letter-spacing:-.025em; margin:12px 0 6px; }
     canvas { display:block; width:100%; height:clamp(320px,58svh,570px); }
-    .wish { font-family:'Lora', Georgia, serif; font-size:clamp(14px,1.8vw,17px); color:#ffe1cb; line-height:1.5; font-style:italic; margin:0 auto 16px; }
+    .wish { font-size:clamp(14px,1.8vw,17px); color:#ffe1cb; line-height:1.5; font-style:italic; margin:0 auto 16px; }
     button { position:fixed; left:12px; bottom:12px; opacity:0; padding:12px; border-radius:24px; background:#361c14; color:#fff7ed; border:1px solid #e59c71; }
     button:focus-visible { opacity:1; outline:3px solid #fff0d2; outline-offset:4px; }
     canvas { cursor:pointer; }
@@ -25,6 +23,7 @@
 </head>
 <body>
   <main>
+    <div class="eyebrow">December · A season of wonder</div>
     <h1>Under a Thousand Little Stars</h1>
     <canvas id="tree" role="img" aria-label="Bright orange, golden and white Christmas lights spiral around a rotating tree, with drifting snow and a shining star."></canvas>
     <p class="wish">May your days be warm<br>and your dreams come true ♡</p>
