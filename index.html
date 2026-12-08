@@ -25,7 +25,7 @@
   <main>
     <div class="eyebrow">December · A season of wonder</div>
     <h1>Under a Thousand Little Stars</h1>
-    <canvas id="tree" role="img" aria-label="Bright orange, golden and white Christmas lights spiral around a rotating tree, with drifting snow and a shining star."></canvas>
+    <canvas id="tree" role="img" aria-label="Bright orange, golden and white Christmas lights spiral around a rotating tree, with drifting snow, falling stars, tiny gift boxes and a shining star."></canvas>
     <p class="wish">May your days be warm<br>and your dreams come true ♡</p>
     <button id="toggle" type="button" aria-pressed="false">Pause animation</button>
   </main>
@@ -48,6 +48,60 @@
     const snow = Array.from({length:85}, () => ({
       x:Math.random(),y:Math.random(),speed:rand(.025,.09),size:rand(.65,1.8),phase:rand(0,6.28)
     }));
+    // Lightweight, hand-drawn decorations; no images or emoji are needed.
+    // Keep decorations outside the central tree and text, including on mobile.
+    const decorations = Array.from({length:26}, (_,i) => ({
+      kind:i%4===0?'gift':'star',
+      side:i%2===0?-1:1,
+      lane:rand(.08,.92),
+      start:rand(0,1),
+      speed:rand(.018,.052),
+      size:rand(2.8,5.4),
+      phase:rand(0,Math.PI*2),
+      rotation:rand(-.55,.55),
+      spin:rand(-.20,.20),
+      alpha:rand(.42,.83),
+      color:['#efb17e','#ffc982','#e9d5b5'][i%3]
+    }));
+    function fallingDecorations(){
+      const center=width/2;
+      const centralClear=Math.min(width*.29,height*.37);
+      for(const p of decorations){
+        const y=((p.start+time*p.speed)%1)*height;
+        const edgeSpace=Math.max(12,center-centralClear-12);
+        const x=center+p.side*(centralClear+12+p.lane*edgeSpace)
+          +Math.sin(time*.65+p.phase)*Math.min(6,edgeSpace*.08);
+        // A subtle twinkle or rotation gives depth without visual clutter.
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(p.rotation+time*p.spin);
+        ctx.globalAlpha=p.alpha*(.85+.15*Math.sin(time*1.5+p.phase));
+        if(p.kind==='star'){
+          const size=p.size*.9;
+          ctx.shadowBlur=7;ctx.shadowColor='#fff9ed';
+          ctx.strokeStyle='#fff9ed';ctx.lineWidth=.9;
+          ctx.beginPath();ctx.moveTo(-size,0);ctx.lineTo(size,0);
+          ctx.moveTo(0,-size*1.35);ctx.lineTo(0,size*1.35);ctx.stroke();
+          ctx.shadowBlur=0;
+          ctx.fillStyle='#fffdf5';ctx.beginPath();
+          ctx.arc(0,0,1.05,0,Math.PI*2);ctx.fill();
+        }else{
+          const size=p.size*1.4;
+          ctx.fillStyle=p.color;
+          ctx.fillRect(-size*.6,-size*.35,size*1.2,size*.95);
+          ctx.fillStyle='#fff6df';
+          ctx.fillRect(-size*.09,-size*.55,size*.18,size*1.2);
+          ctx.fillRect(-size*.7,-size*.15,size*1.4,size*.18);
+          ctx.strokeStyle='#fff6df';ctx.lineWidth=.85;
+          ctx.beginPath();
+          ctx.moveTo(0,-size*.5);
+          ctx.bezierCurveTo(-size*.8,-size*1.1,-size*.75,-size*.25,0,-size*.5);
+          ctx.bezierCurveTo(size*.8,-size*1.1,size*.75,-size*.25,0,-size*.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
     function resize(){
       const rect=canvas.getBoundingClientRect();
       const nextDpr=Math.min(window.devicePixelRatio||1,2);
@@ -83,6 +137,8 @@
         const x=((s.x+Math.sin(time*.6+s.phase)*.018+1)%1)*width;
         dot(x,y,s.size,'#fff4dd',.28+s.size*.16);
       });
+      // Falling decorations remain in the side margins, away from the tree.
+      fallingDecorations();
       // Cone of warm glowing particles visibly turns about its vertical axis.
       for(const p of lights){
         const angle=p.angle+time*.95, radius=p.h*maxRadius*p.radius;
