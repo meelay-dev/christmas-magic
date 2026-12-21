@@ -25,11 +25,6 @@
     .themes button { position:static; opacity:1; background:transparent; border:1px solid #ffffff45; color:#fff; font:12px system-ui,sans-serif; padding:8px 13px; cursor:pointer; }
     .themes button[aria-pressed="true"] { background:#ffffff20; border-color:#fff; }
     .themes button:focus-visible { outline:2px solid white; outline-offset:3px; }
-    .music-link { color:var(--accent,#e2e8f0); font:12px system-ui,sans-serif; }
-    .music { margin:14px auto 0; max-width:360px; color:var(--accent,#e2e8f0); font:12px/1.6 system-ui,sans-serif; }
-    .music summary { cursor:pointer; display:inline-block; border:1px solid #ffffff45; border-radius:24px; padding:8px 16px; }
-    .music summary:focus-visible { outline:2px solid white; outline-offset:3px; }
-    .music iframe { display:block; width:100%; aspect-ratio:16/9; min-height:200px; border:0; border-radius:12px; margin:12px auto 6px; }
   </style>
 </head>
 <body>
@@ -43,29 +38,11 @@
       <button type="button" data-theme="orange" aria-pressed="false">Orange</button>
       <button type="button" data-theme="gold" aria-pressed="false">Champagne Gold</button>
     </div>
-    <details class="music">
-      <summary>♫ Last Christmas · Wham!</summary>
-      <div id="music-player"></div>
-      <a class="music-link" href="https://www.youtube.com/watch?v=E8gmARGvPlI" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
-    </details>
     <button id="toggle" type="button" aria-pressed="false">Pause animation</button>
   </main>
   <script>
   (() => {
     'use strict';
-    const music=document.querySelector('.music');
-    const player=document.getElementById('music-player');
-    music.addEventListener('toggle',()=>{
-      if(music.open){
-        if(player.firstChild)return;
-        const iframe=document.createElement('iframe');
-        iframe.title='Last Christmas by Wham! — official music video';
-        iframe.src='https://www.youtube-nocookie.com/embed/E8gmARGvPlI?autoplay=1';
-        iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-        iframe.allowFullscreen=true;
-        player.appendChild(iframe);
-      }else{player.replaceChildren();}
-    });
     const canvas = document.getElementById('tree');
     const ctx = canvas.getContext('2d', { alpha:true });
     const toggle = document.getElementById('toggle');
