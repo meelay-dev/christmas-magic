@@ -19,14 +19,27 @@
     button:focus-visible { opacity:1; outline:3px solid #fff0d2; outline-offset:4px; }
     canvas { cursor:pointer; }
     @media (max-width:480px) { main{padding:24px 8px} canvas{height:clamp(330px,56svh,490px)} }
+    body { background:radial-gradient(ellipse at 50% 62%,var(--bg1,#344252),var(--bg2,#202937) 42%,var(--bg3,#0d121c) 83%); }
+    .eyebrow,.wish { color:var(--accent,#e2e8f0); }
+    .themes { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:12px auto; }
+    .themes button { position:static; opacity:1; background:transparent; border:1px solid #ffffff45; color:#fff; font:12px system-ui,sans-serif; padding:8px 13px; cursor:pointer; }
+    .themes button[aria-pressed="true"] { background:#ffffff20; border-color:#fff; }
+    .themes button:focus-visible { outline:2px solid white; outline-offset:3px; }
+    .music-link { color:var(--accent,#e2e8f0); font:12px system-ui,sans-serif; }
   </style>
 </head>
 <body>
   <main>
     <div class="eyebrow">December · A season of wonder</div>
     <h1>Under a Thousand Little Stars</h1>
-    <canvas id="tree" role="img" aria-label="Bright orange, golden and white Christmas lights spiral around a rotating tree, with drifting snow, falling stars, tiny gift boxes and a shining star."></canvas>
+    <canvas id="tree" role="img" aria-label="Glowing Christmas lights spiral around a rotating tree, with drifting snow, falling stars, tiny gift boxes and a shining star."></canvas>
     <p class="wish">May your days be warm<br>and your dreams come true ♡</p>
+    <div class="themes" role="group" aria-label="Tree colour">
+      <button type="button" data-theme="white" aria-pressed="true">Snow White</button>
+      <button type="button" data-theme="orange" aria-pressed="false">Orange</button>
+      <button type="button" data-theme="gold" aria-pressed="false">Champagne Gold</button>
+    </div>
+    <a class="music-link" href="https://www.youtube.com/watch?v=E8gmARGvPlI" target="_blank" rel="noopener noreferrer">♫ Listen to Last Christmas</a>
     <button id="toggle" type="button" aria-pressed="false">Pause animation</button>
   </main>
   <script>
@@ -39,11 +52,33 @@
     let paused = reduced.matches;
     let time = 0, previous = 0, width = 0, height = 0, dpr = 1;
     const rand = (a,b) => a+Math.random()*(b-a);
-    const colors = ['#ff974d','#ffd39c','#fff9ed','#ffc46c'];
+    const palettes = {
+      white: ['#ffffff','#e2e8f0','#a9b8cf','#f5faff','#344252','#202937','#0d121c'],
+      orange: ['#ff974d','#ffd39c','#fff9ed','#ffc46c','#67321e','#361c14','#170d0a'],
+      gold: ['#fff3d0','#e9bc68','#ffffff','#d4af37','#51432b','#2c2419','#15120e']
+    };
+    let selected='white';
+    try { const saved=localStorage.getItem('christmas-theme'); if(Object.hasOwn(palettes,saved))selected=saved; } catch {}
+    const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+    let current=palettes[selected].map(rgb);
+    let colors=palettes[selected].slice();
+    function selectTheme(name){
+      selected=name;
+      document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===name)));
+      try {localStorage.setItem('christmas-theme',name);} catch {}
+    }
+    document.querySelectorAll('[data-theme]').forEach(b=>b.addEventListener('click',()=>selectTheme(b.dataset.theme)));
+    selectTheme(selected);
+    function updatePalette(elapsed){
+      const factor=reduced.matches?1:1-Math.exp(-elapsed*7);
+      current=current.map((c,i)=>c.map((v,j)=>v+(rgb(palettes[selected][i])[j]-v)*factor));
+      colors=current.map(c=>'rgb('+c.map(Math.round).join(',')+')');
+      ['--bg1','--bg2','--bg3','--accent'].forEach((key,i)=>document.body.style.setProperty(key,colors[[4,5,6,1][i]]));
+    }
     // Distributed over the cone rather than concentrated at one point.
     const lights = Array.from({length:640}, (_,i) => ({
       h:(i+.5)/640, angle:i*2.39996, radius:rand(.50,.98),
-      size:rand(1.05,2.5), phase:rand(0,Math.PI*2), color:colors[i%4]
+      size:rand(1.05,2.5), phase:rand(0,Math.PI*2), colorIndex:i%4
     }));
     const snow = Array.from({length:85}, () => ({
       x:Math.random(),y:Math.random(),speed:rand(.025,.09),size:rand(.65,1.8),phase:rand(0,6.28)
@@ -61,7 +96,7 @@
       rotation:rand(-.55,.55),
       spin:rand(-.20,.20),
       alpha:rand(.42,.83),
-      color:['#efb17e','#ffc982','#e9d5b5'][i%3]
+      colorIndex:i%3
     }));
     function fallingDecorations(){
       const center=width/2;
@@ -87,7 +122,7 @@
           ctx.arc(0,0,1.05,0,Math.PI*2);ctx.fill();
         }else{
           const size=p.size*1.4;
-          ctx.fillStyle=p.color;
+          ctx.fillStyle=colors[p.colorIndex];
           ctx.fillRect(-size*.6,-size*.35,size*1.2,size*.95);
           ctx.fillStyle='#fff6df';
           ctx.fillRect(-size*.09,-size*.55,size*.18,size*1.2);
@@ -125,11 +160,12 @@
       resize();
       const elapsed=previous?Math.min((now-previous)/1000,.05):0;previous=now;
       if(!paused)time+=elapsed;
+      updatePalette(elapsed);
       ctx.clearRect(0,0,width,height);
       const top=height*.08, tall=height*.82, maxRadius=Math.min(width*.35,tall*.42), mid=width/2;
       // A soft atmospheric halo holds the brighter lights against the backdrop.
       const halo=ctx.createRadialGradient(mid,top+tall*.6,8,mid,top+tall*.6,maxRadius*1.8);
-      halo.addColorStop(0,'rgba(250,116,47,.16)');halo.addColorStop(1,'rgba(250,116,47,0)');
+      halo.addColorStop(0,'rgba('+current[0].map(Math.round).join(',')+',.16)');halo.addColorStop(1,'rgba('+current[0].map(Math.round).join(',')+',0)');
       ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
       // Snow slides downward and slightly across the scene.
       snow.forEach(s=>{
@@ -145,7 +181,7 @@
         const z=Math.sin(angle), x=mid+Math.cos(angle)*radius;
         const y=top+p.h*tall+z*radius*.12;
         const pulse=.76+.24*Math.sin(time*3.4+p.phase);
-        dot(x,y,p.size*(.86+.23*z),p.color,(.69+.29*(z+1)/2)*pulse,p.size>2);
+        dot(x,y,p.size*(.86+.23*z),colors[p.colorIndex],(.69+.29*(z+1)/2)*pulse,p.size>2);
       }
       // Bright spiral ribbons with moving highlighted points make rotation obvious.
       for(let ribbon=0;ribbon<3;ribbon++){
@@ -161,13 +197,13 @@
           const p=strand[i],lead=((i/strand.length*9-time*.9+ribbon*2)%1+1)%1;
           const bright=Math.pow(Math.max(0,1-Math.abs(lead-.5)*4),2);
           dot(p.x,p.y,1.4+bright*2.4,colors[(ribbon+1)%4],.55+(p.z+1)*.16+bright*.2,bright>.3);
-          if(i%13===0&&p.z>-.5)sparkle(p.x,p.y,2.1+bright*2,'#fff8dc',.55+bright*.4);
+          if(i%13===0&&p.z>-.5)sparkle(p.x,p.y,2.1+bright*2,colors[2],.55+bright*.4);
         }
       }
       // A large distinct star at the top.
       const starY=top-3, shimmer=1+Math.sin(time*2.6)*.1;
-      dot(mid,starY,13*shimmer,'#ffcc6f',.3,true);
-      sparkle(mid,starY,12*shimmer,'#fff8da',1);
+      dot(mid,starY,13*shimmer,colors[3],.3,true);
+      sparkle(mid,starY,12*shimmer,colors[1],1);
       sparkle(mid,starY,6*shimmer,'#ffffff',.92);
       requestAnimationFrame(frame);
     }
